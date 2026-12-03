@@ -1,0 +1,23 @@
+services:
+  consumer:
+    build: .
+    image: message-processing:1.0
+    command: ["python", "consumer.py"]
+    env_file:
+      - .env
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  publisher:
+    image: message-processing:1.0
+    pull_policy: never
+    command: ["python", "publisher.py"]
+    env_file:
+      - .env
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    profiles:
+      - manual

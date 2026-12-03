@@ -1,0 +1,20 @@
+# Environment files
+.env
+
+# Git files
+.git/
+.gitignore
+
+# Python cache files
+**/__pycache__/
+**/*.pyc
+
+# Virtual environments
+venv/
+.venv/
+
+# VS Code settings
+.vscode/
+
+# Log files
+**/*.logs
