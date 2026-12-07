@@ -1,73 +1,97 @@
 # Message Processing System
 
-A Python-based message processing system using Docker,
-Docker Compose and RabbitMQ.
+A Dockerized Python application that publishes messages
+through RabbitMQ and stores them in PostgreSQL using SQLAlchemy.
 
-## Technologies
+## Technology Stack
 
 - Python 3.12
-- RabbitMQ
-- Pika
 - Docker
 - Docker Compose
-- Git Flow
+- RabbitMQ
+- PostgreSQL 17
+- Pika
+- SQLAlchemy
+- Psycopg
+- Git and Git Flow
 
 ## Architecture
 
-Publisher --> RabbitMQ --> Consumer
+Publisher → RabbitMQ → Consumer → SQLAlchemy → PostgreSQL
 
 ## Project Structure
 
-- Dockerfile: Builds the Python application image.
-- docker-compose.base.yml: Manages infrastructure.
-- docker-compose.yml: Manages application services.
-- .env.example: Sample environment configuration.
-- requirements.txt: Python dependencies.
-- publisher.py: Publishes messages to RabbitMQ.
-- consumer.py: Receives and processes messages.
-
-## Prerequisites
-
-- Git
-- Docker
-- Docker Compose
+| File | Purpose |
+|---|---|
+| Dockerfile | Builds the Python application image |
+| docker-compose.base.yaml | Manages RabbitMQ and PostgreSQL |
+| docker-compose.yaml | Manages publisher and consumer |
+| .env.example | Environment configuration template |
+| requirements.txt | Python dependencies |
+| publisher.py | Publishes messages |
+| consumer.py | Receives and stores messages |
 
 ## Environment Setup
 
-Create a .env file using .env.example as a template.
-Configure your RabbitMQ credentials.
-
-## Start the Application
+Copy the environment template:
 
 ```bash
-docker compose -f docker-compose.base.yml -f docker-compose.yml up -d --build
+cp .env.example .env
+```
+
+Configure your credentials inside .env.
+
+For Linux, configure:
+
+```dotenv
+COMPOSE_FILE=docker-compose.base.yaml:docker-compose.yaml
+```
+
+For Windows, use a semicolon instead of a colon.
+
+## Start the System
+
+```bash
+docker compose up -d --build
 ```
 
 ## Publish a Message
 
 ```bash
-docker compose -f docker-compose.base.yml -f docker-compose.yml run --rm publisher
+docker compose run --rm publisher
 ```
 
 ## View Consumer Logs
 
 ```bash
-docker compose -f docker-compose.base.yml -f docker-compose.yml logs -f consumer
+docker compose logs -f consumer
 ```
 
-## RabbitMQ Management Dashboard
-
-http://localhost:15672
-
-## Stop the Application
+## Access PostgreSQL
 
 ```bash
-docker compose -f docker-compose.base.yml -f docker-compose.yml down
+docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
-## Upcoming Features
+View stored messages:
 
-- PostgreSQL database integration
-- SQLAlchemy ORM
-- Persistent message storage
+```sql
+SELECT * FROM messages;
+```
+
+## Features
+
+- Containerized application
+- Environment-based configuration
+- Persistent database storage
+- Durable RabbitMQ queues
+- Manual message acknowledgement
 - Duplicate message prevention
+- Database transaction management
+- Service health checks
+
+## Stop the System
+
+```bash
+docker compose down
+```
